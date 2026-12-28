@@ -16,6 +16,10 @@ const chime = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .5, "triangl
 function show(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
   scrollTo(0, 0);
+  document.body.dataset.screen = id;
+  const order = ["s-boot", "s-scan", "s-puzzle", "s-hunt", "s-cake", "s-game", "s-gallery", "s-letter"];
+  const n = order.indexOf(id);
+  $("levelbar").textContent = n > 0 ? "LEVEL " + n + "/" + (order.length - 1) : "";
 }
 async function type(el, text, speed, beep) {
   el.textContent = "";
@@ -28,7 +32,17 @@ async function type(el, text, speed, beep) {
 
 async function boot() {
   await type($("boot"), "> booting LOVE.EXE ...\n> loading memories ... OK\n> date check: 29 DEC\n> remote connection (simulated) ... OK\n> target: " + CONFIG.name + "\n> surprise package ready", 28);
-  $("start").hidden = false;
+  countdown();
+}
+// นับถอยหลังถึงวันเกิด (เติม ?preview=1 ท้ายลิงก์เพื่อข้าม)
+function countdown() {
+  const left = Math.ceil((Date.parse(CONFIG.openAt) - Date.now()) / 1000);
+  if (!(left > 0) || new URLSearchParams(location.search).has("preview")) {
+    $("countdown").textContent = ""; $("start").hidden = false; return;
+  }
+  const two = n => String(n).padStart(2, "0");
+  $("countdown").textContent = "ปลดล็อกใน " + two(Math.floor(left / 3600)) + ":" + two(Math.floor(left / 60) % 60) + ":" + two(left % 60);
+  setTimeout(countdown, 500);
 }
 
 $("start").onclick = async () => {
@@ -81,7 +95,7 @@ function blowOut() {
   $("flame").classList.add("off");
   $("wish").textContent = "ขอให้คำอธิษฐานของเธอเป็นจริง";
   $("blow").hidden = $("mic").hidden = true; $("toGame").hidden = false;
-  chime(); burst(); startMusic();
+  chime(); burst(); hearts(innerWidth / 2, innerHeight / 2, 24); startMusic();
 }
 $("blow").onclick = blowOut;
 $("mic").onclick = async () => {
@@ -157,11 +171,32 @@ $("heart").onpointerdown = () => {
 };
 function gallery() { show("s-gallery"); }
 $("toGallery").onclick = $("skip").onclick = () => { clearInterval(timer); gallery(); };
-CONFIG.photos.forEach(n => {
-  const img = new Image();
-  img.alt = "ความทรงจำของเรา"; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=7";
-  $("gallery").append(img);
+CONFIG.photos.forEach(([n, caption], i) => {
+  const card = document.createElement("figure"), text = document.createElement("figcaption");
+  card.style.setProperty("--tilt", (i % 2 ? 2 : -2) + "deg");
+  text.textContent = caption;
+  if (n) {
+    const img = new Image();
+    img.alt = caption; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=8";
+    card.append(img);
+  }
+  card.append(text); $("gallery").append(card);
 });
+$("ending").textContent = CONFIG.ending;
+
+// หัวใจลอย
+function hearts(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const h = document.createElement("i");
+    h.className = "float";
+    h.style.left = x + "px"; h.style.top = y + "px";
+    h.style.setProperty("--dx", (count > 1 ? Math.random() * 300 - 150 : 0) + "px");
+    h.style.setProperty("--dy", -(80 + Math.random() * 220) + "px");
+    document.body.append(h);
+    setTimeout(() => h.remove(), 1200);
+  }
+}
+addEventListener("pointerdown", e => { if (!e.target.closest("button,a,input,textarea,#arena")) hearts(e.clientX, e.clientY, 1); });
 
 // ใช้เบอร์จากลิงก์ (#tel=...) ก่อน ถ้าไม่มีใช้จาก config.js
 const tel = (location.hash.match(/^#tel=(\+?\d{9,15})$/) || [])[1] || atob(CONFIG.tel || "");
@@ -190,10 +225,13 @@ CONFIG.coupons.forEach(text => {
 });
 
 let typing = false;
-$("toLetter").onclick = async () => {
+$("toLetter").onclick = () => {
   show("s-letter");
   const [y, m, d] = CONFIG.startDate.split("-").map(Number), n = new Date();
   $("days").textContent = Math.max(0, Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(y, m - 1, d)) / 864e5));
+};
+$("envelope").onclick = async () => {
+  $("envelope").hidden = true; $("opened").hidden = false; chime();
   if (typing) return;
   typing = true; await type($("letter"), CONFIG.letter, 55, true); typing = false;
 };

@@ -47,3 +47,22 @@ input{width:200px;text-align:center;font-size:2rem;letter-spacing:.4em;padding:8
 textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--pink);background:#160b1a;color:#fff;font:inherit}
 a.btn{text-decoration:none}
 #level{display:block;height:100%;width:0;background:var(--pink)}
+body,button,textarea{font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
+body{transition:background-color .8s}
+body[data-screen=s-scan],body[data-screen=s-puzzle],body[data-screen=s-hunt]{--pink:#c77dff;--soft:#e7ccff;--bg:#0b0716}
+body[data-screen=s-cake],body[data-screen=s-game]{--pink:#ff4f9a;--soft:#ffc2da;--bg:#1a0712}
+body[data-screen=s-gallery],body[data-screen=s-letter]{--pink:#f4a6b8;--soft:#f6dca6;--bg:#170d10}
+.screen.active{animation:glitchin .5s steps(8)}
+@keyframes glitchin{0%{opacity:0;transform:translateX(-12px);filter:hue-rotate(90deg)}40%{opacity:1;transform:translateX(10px)}70%{transform:translateX(-4px);filter:none}100%{transform:none}}
+#levelbar{position:fixed;top:16px;left:14px;z-index:2;font-size:.75rem;color:var(--soft)}
+#gallery{gap:28px}
+#gallery figure{background:#fff8f3;color:#33141f;padding:12px 12px 10px;border-radius:4px;transform:rotate(var(--tilt));box-shadow:0 10px 28px #0009}
+#gallery img{display:block;border:0;border-radius:2px}
+figcaption{padding-top:10px;font-weight:600}
+#ending{font-size:1.15rem;color:var(--soft);margin:10px 0}
+#envelope{width:240px;background:none;border:0;color:var(--soft);cursor:pointer;font-size:1rem}
+#envelope span{display:block;height:150px;margin-bottom:12px;border-radius:10px;border:2px solid var(--pink);background:linear-gradient(to bottom right,transparent 49.5%,var(--pink) 50%,transparent 51%) left top/50% 60% no-repeat,linear-gradient(to bottom left,transparent 49.5%,var(--pink) 50%,transparent 51%) right top/50% 60% no-repeat,#2a1220}
+#opened:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+.float{position:fixed;z-index:5;width:22px;height:22px;margin:-11px;pointer-events:none;background:var(--pink);clip-path:polygon(50% 100%,8% 55%,0 30%,10% 10%,30% 5%,50% 22%,70% 5%,90% 10%,100% 30%,92% 55%);animation:float 1.2s ease-out forwards}
+@keyframes float{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media(prefers-reduced-motion:reduce){.screen.active{animation:none}.float{display:none}}
