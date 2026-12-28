@@ -105,7 +105,8 @@ function blowOut() {
   $("flame").classList.add("off");
   $("wish").textContent = "ขอให้คำอธิษฐานของเธอเป็นจริง";
   $("blow").hidden = $("mic").hidden = true; $("toGame").hidden = false;
-  chime(); burst(); hearts(innerWidth / 2, innerHeight / 2, 24); startMusic();
+  document.body.classList.remove("dark");
+  burst(); hearts(innerWidth / 2, innerHeight / 2, 24); confetti(); balloons(); startMusic();
 }
 $("blow").onclick = blowOut;
 $("mic").onclick = async () => {
@@ -150,11 +151,57 @@ $("mic").onclick = async () => {
 let music;
 function startMusic() {
   if (music) return;
-  const notes = [392, 494, 587, 494, 440, 523, 659, 523, 370, 440, 587, 440, 392, 494, 784, 587];
+  // ทำนอง Happy Birthday to You (สาธารณสมบัติ): [ความถี่, จังหวะ]
+  const G = 392, A = 440, B = 494, C = 523, D = 587, E = 659, F = 698, G2 = 784;
+  const song = [[G,.75],[G,.25],[A,1],[G,1],[C,1],[B,2],[G,.75],[G,.25],[A,1],[G,1],[D,1],[C,2],
+    [G,.75],[G,.25],[G2,1],[E,1],[C,1],[B,1],[A,2],[F,.75],[F,.25],[E,1],[C,1],[D,1],[C,3]];
   let i = 0;
-  music = setInterval(() => tone(notes[i++ % notes.length], .7, "sine", .05), 420);
+  (function next() {
+    const [f, beats] = song[i];
+    tone(f, beats * .5, "triangle", .07);
+    i = (i + 1) % song.length;
+    music = setTimeout(next, beats * 500 + (i === 0 ? 2000 : 0));
+  })();
 }
-function stopMusic() { clearInterval(music); music = null; }
+function stopMusic() { clearTimeout(music); music = null; }
+
+// กล่องของขวัญ ธง ลูกโป่ง คอนเฟตตี
+const colors = ["#ff5fa2", "#ffd166", "#c77dff", "#7ad7f0", "#ffc2da"];
+"HAPPY BIRTHDAY".split(" ").forEach(word => {
+  const row = document.createElement("div");
+  [...word].forEach((ch, i) => {
+    const flag = document.createElement("b");
+    flag.textContent = ch; flag.style.background = colors[i % colors.length]; row.append(flag);
+  });
+  $("bunting").append(row);
+});
+$("cakeName").textContent = CONFIG.name;
+$("gift").onclick = () => {
+  $("gift").hidden = true; $("party").hidden = false;
+  if (!blown) document.body.classList.add("dark");
+  chime(); hearts(innerWidth / 2, innerHeight / 2, 16);
+};
+function balloons() {
+  $("balloons").hidden = false;
+  CONFIG.balloons.forEach((wish, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "balloon"; b.setAttribute("aria-label", "ลูกโป่งคำอวยพร");
+    b.style.setProperty("--c", colors[i % colors.length]); b.style.animationDelay = i * .15 + "s";
+    b.onclick = () => { tone(1200, .06, "square", .08); $("balloonText").textContent = wish; b.style.visibility = "hidden"; };
+    $("balloons").append(b);
+  });
+  $("balloonText").textContent = "แตะลูกโป่งดูสิ";
+}
+function confetti() {
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw"; c.style.background = colors[i % colors.length];
+    c.style.animationDelay = Math.random() + "s";
+    document.body.append(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
 
 // มินิเกม
 let score = 0, timer, fails = 0;
@@ -187,7 +234,7 @@ CONFIG.photos.forEach(([n, caption], i) => {
   text.textContent = caption;
   if (n) {
     const img = new Image();
-    img.alt = caption; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=10";
+    img.alt = caption; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=11";
     card.append(img);
   }
   card.append(text); $("gallery").append(card);

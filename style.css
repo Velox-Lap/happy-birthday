@@ -70,3 +70,27 @@ figcaption{padding-top:10px;font-weight:600}
 #story li{animation:in .5s ease}
 #story b{color:var(--pink)}
 #myMessage{padding:18px;white-space:pre-wrap}
+#party:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+body.dark[data-screen=s-cake]{background:#000}
+body.dark[data-screen=s-cake] :is(#bg,#bunting,#hbd){opacity:.06}
+body.dark[data-screen=s-cake] .tier{filter:brightness(.35)}
+#bg,#bunting,#hbd,.tier{transition:opacity .8s,filter .8s}
+#gift{background:none;border:0;color:var(--soft);font-size:1rem;cursor:pointer}
+#gift span{display:block;width:150px;height:130px;margin:0 auto 18px;border-radius:8px;position:relative;background:linear-gradient(90deg,transparent 42%,#ffd166 42% 58%,transparent 58%),var(--pink);animation:wiggle 1.4s infinite}
+#gift span::before{content:"";position:absolute;left:-10px;right:-10px;top:-14px;height:30px;border-radius:6px;background:linear-gradient(90deg,transparent 43%,#ffd166 43% 57%,transparent 57%),var(--soft)}
+@keyframes wiggle{0%,70%,100%{transform:none}78%{transform:rotate(-5deg)}86%{transform:rotate(5deg)}}
+#bunting{display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--soft)}
+#bunting div{display:flex;justify-content:center;gap:3px}
+#bunting b{width:26px;height:36px;color:#21040f;font-size:.85rem;clip-path:polygon(0 0,100% 0,50% 100%)}
+#balloons:not([hidden]){display:flex;gap:10px;padding-bottom:20px}
+.balloon{width:48px;height:60px;border:0;border-radius:50%;background:var(--c);position:relative;cursor:pointer;animation:rise 1.4s ease-out both}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:20px;background:var(--soft)}
+@keyframes rise{from{transform:translateY(90vh)}}
+.berries{display:flex;gap:14px;height:18px;align-items:flex-end;margin-bottom:-4px;position:relative;z-index:1}
+.berries i{width:18px;height:18px;background:#e5383b;border-radius:50% 50% 60% 60%;border-top:4px solid #4f9d69}
+.t1{position:relative}
+.t1::before{content:"";position:absolute;inset:0 0 auto;height:18px;background:radial-gradient(circle at 50% 0,var(--soft) 9px,transparent 10px) 0 0/26px 100%}
+.t2{display:flex;align-items:center;justify-content:center;font-weight:600}
+.confetti{position:fixed;top:-12px;width:8px;height:12px;z-index:4;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.balloon,#gift span{animation:none}.confetti{display:none}}

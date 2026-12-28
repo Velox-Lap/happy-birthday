@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>LOVE.EXE</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -15,7 +15,7 @@
 <main>
   <section id="s-boot" class="screen active">
     <div class="term"><div class="bar">love.exe</div><pre id="boot"></pre></div>
-    <p class="sim">version 10</p>
+    <p class="sim">version 11</p>
     <p id="countdown" class="mono" role="timer"></p>
     <button class="btn" id="start" type="button" hidden>เริ่มระบบ</button>
   </section>
@@ -50,14 +50,20 @@
     <button class="btn" id="storyNext" type="button">ความทรงจำถัดไป</button>
   </section>
   <section id="s-cake" class="screen">
+    <button id="gift" type="button" aria-label="แกะกล่องของขวัญ"><span></span>แตะเพื่อแกะของขวัญ</button>
+    <div id="party" hidden>
+    <div id="bunting" aria-label="HAPPY BIRTHDAY"></div>
     <h1 class="glitch" id="hbd"></h1>
     <p class="mono">29.12 // BIRTHDAY PROTOCOL</p>
-    <div class="cake"><div class="candle"><span id="flame"></span></div><div class="tier t1"></div><div class="tier t2"></div></div>
+    <div id="balloons" hidden></div>
+    <p id="balloonText" role="status"></p>
+    <div class="cake"><div class="candle"><span id="flame"></span></div><div class="berries"><i></i><i></i><i></i><i></i></div><div class="tier t1"></div><div class="tier t2"><span id="cakeName"></span></div></div>
     <p id="wish">อธิษฐานก่อน แล้วเป่าเทียน</p>
     <div class="progress" id="meter" hidden><i id="level"></i></div>
     <button class="btn ghost" id="mic" type="button">ใช้ไมค์เป่าจริง</button>
     <button class="btn" id="blow" type="button">เป่าเทียน</button>
     <button class="btn" id="toGame" type="button" hidden>ด่านต่อไป</button>
+    </div>
   </section>
   <section id="s-game" class="screen">
     <h2>VS VELOX</h2>
@@ -94,7 +100,7 @@
     </div>
   </section>
 </main>
-<script src="config.js?v=10"></script>
-<script src="script.js?v=10"></script>
+<script src="config.js?v=11"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>
