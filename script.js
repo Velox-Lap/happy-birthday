@@ -77,7 +77,7 @@ let micStream, blown = false;
 function stopMic() { if (micStream) micStream.getTracks().forEach(t => t.stop()); micStream = null; }
 function blowOut() {
   if (blown) return;
-  blown = true; stopMic();
+  blown = true; stopMic(); $("meter").hidden = true;
   $("flame").classList.add("off");
   $("wish").textContent = "ขอให้คำอธิษฐานของเธอเป็นจริง";
   $("blow").hidden = $("mic").hidden = true; $("toGame").hidden = false;
@@ -86,24 +86,40 @@ function blowOut() {
 $("blow").onclick = blowOut;
 $("mic").onclick = async () => {
   $("mic").disabled = true;
+  stopMusic();
+  const retry = msg => { stopMic(); $("mic").disabled = false; $("wish").textContent = msg; };
   try {
-    stopMusic();
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: false, autoGainControl: false } });
-    if (blown) return stopMic();
+    // สร้างและเปิดเสียงทันทีตอนแตะ (iPhone ต้องการแบบนี้)
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    // ปิดตัวตัดเสียงรบกวน ไม่งั้นเสียงลมจะถูกกรองทิ้ง
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (blown) return stopMic();
     await audio.resume();
-    const an = audio.createAnalyser(); audio.createMediaStreamSource(micStream).connect(an);
-    const buf = new Uint8Array(an.fftSize);
-    let loud = 0;
-    $("wish").textContent = "เป่าใส่ไมค์ได้เลย";
-    (function listen() {
+    const an = audio.createAnalyser(); an.fftSize = 1024;
+    audio.createMediaStreamSource(micStream).connect(an);
+    const buf = new Uint8Array(an.fftSize), start = performance.now();
+    let base = 0, samples = 0, loud = 0, last = start;
+    $("wish").textContent = "รอแป๊บนึง...";
+    $("meter").hidden = false;
+    (function listen(now = performance.now()) {
       if (!micStream) return;
       an.getByteTimeDomainData(buf);
       const rms = Math.sqrt(buf.reduce((n, v) => n + (v - 128) ** 2, 0) / buf.length);
-      loud = rms > 28 ? loud + 1 : 0;
-      loud > 12 ? blowOut() : requestAnimationFrame(listen);
+      const dt = Math.min(now - last, 100); last = now;
+      if (now - start < 500) { base += rms; samples++; }
+      else {
+        // เกณฑ์ปรับตามเสียงรอบข้าง
+        const need = Math.min(30, Math.max(6, (base / (samples || 1)) * 2.5));
+        $("level").style.width = Math.min(100, rms / need * 100) + "%";
+        $("wish").textContent = "เป่าแรง ๆ ใกล้รูไมค์ (ด้านล่างของมือถือ)";
+        loud = rms > need ? loud + dt : Math.max(0, loud - dt / 2);
+        if (loud > 250) return blowOut();
+        if (now - start > 15000) { $("meter").hidden = true; return retry("ยังไม่ได้ยินเสียงเป่า ลองใหม่หรือกดปุ่มเป่าเทียน"); }
+      }
+      requestAnimationFrame(listen);
     })();
-  } catch (e) { $("wish").textContent = "ใช้ไมค์ไม่ได้ กดปุ่มเป่าเทียนแทนนะ"; }
+  } catch (e) { retry("ใช้ไมค์ไม่ได้ (" + e.name + ") อนุญาตไมค์ หรือเปิดใน Safari/Chrome"); }
 };
 
 // เพลงสังเคราะห์ (แต่งใหม่) เล่นวน
