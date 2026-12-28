@@ -49,7 +49,7 @@ let tries = 0;
 $("lock").onsubmit = e => {
   e.preventDefault();
   if ($("code").value === CONFIG.code) {
-    chime(); $("code").blur(); $("hbd").textContent = "Happy Birthday " + CONFIG.name; show("s-cake");
+    chime(); $("code").blur(); $("hbd").textContent = "Happy Birthday " + CONFIG.name; show("s-hunt");
     return;
   }
   tries++; tone(140, .3, "sawtooth", .08);
@@ -58,13 +58,109 @@ $("lock").onsubmit = e => {
   $("code").value = "";
 };
 
-$("blow").onclick = () => {
+// ตามหาโทรศัพท์
+[["ว.6", "ว่างเปล่า ลองห้องอื่น"], ["ว.9", ""], ["สนามกีฬาสี", "เจอแต่เสื้อบ้านสีแดง"]].forEach(([room, miss]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "btn ghost"; b.textContent = room;
+  b.onclick = () => {
+    if (miss) { tone(140, .25, "sawtooth", .07); $("huntText").textContent = miss; return; }
+    chime();
+    $("huntText").textContent = "สัญญาณอยู่ที่นี่ แต่ห้องล็อก... ไม่เป็นไร เดี๋ยวหากุญแจให้เอง";
+    $("toCake").hidden = false;
+  };
+  $("rooms").append(b);
+});
+$("toCake").onclick = () => show("s-cake");
+
+// เค้กและไมค์
+let micStream, blown = false;
+function stopMic() { if (micStream) micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+function blowOut() {
+  if (blown) return;
+  blown = true; stopMic();
   $("flame").classList.add("off");
   $("wish").textContent = "ขอให้คำอธิษฐานของเธอเป็นจริง";
-  $("blow").hidden = true; $("toLetter").hidden = false;
-  chime();
-  burst();
+  $("blow").hidden = $("mic").hidden = true; $("toGame").hidden = false;
+  chime(); burst(); startMusic();
+}
+$("blow").onclick = blowOut;
+$("mic").onclick = async () => {
+  $("mic").disabled = true;
+  try {
+    stopMusic();
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: false, autoGainControl: false } });
+    if (blown) return stopMic();
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    await audio.resume();
+    const an = audio.createAnalyser(); audio.createMediaStreamSource(micStream).connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    let loud = 0;
+    $("wish").textContent = "เป่าใส่ไมค์ได้เลย";
+    (function listen() {
+      if (!micStream) return;
+      an.getByteTimeDomainData(buf);
+      const rms = Math.sqrt(buf.reduce((n, v) => n + (v - 128) ** 2, 0) / buf.length);
+      loud = rms > 28 ? loud + 1 : 0;
+      loud > 12 ? blowOut() : requestAnimationFrame(listen);
+    })();
+  } catch (e) { $("wish").textContent = "ใช้ไมค์ไม่ได้ กดปุ่มเป่าเทียนแทนนะ"; }
 };
+
+// เพลงสังเคราะห์ (แต่งใหม่) เล่นวน
+let music;
+function startMusic() {
+  if (music) return;
+  const notes = [392, 494, 587, 494, 440, 523, 659, 523, 370, 440, 587, 440, 392, 494, 784, 587];
+  let i = 0;
+  music = setInterval(() => tone(notes[i++ % notes.length], .7, "sine", .05), 420);
+}
+function stopMusic() { clearInterval(music); music = null; }
+
+// มินิเกม
+let score = 0, timer, fails = 0;
+function move() {
+  $("heart").style.left = Math.random() * ($("arena").clientWidth - 64) + "px";
+  $("heart").style.top = Math.random() * ($("arena").clientHeight - 64) + "px";
+}
+function end(won) {
+  clearInterval(timer); $("heart").hidden = true;
+  if (won) { $("gameText").textContent = "เธอชนะ! เค้ายอมแพ้แล้ว"; chime(); burst(); }
+  else { fails++; $("gameText").textContent = "Velox ชนะรอบนี้ แก้มือไหม"; $("play").hidden = false; $("play").textContent = "แก้มือ"; }
+  $("toGallery").hidden = !won; $("skip").hidden = won || fails < 2;
+}
+$("toGame").onclick = () => show("s-game");
+$("play").onclick = () => {
+  let left = 15; score = 0;
+  $("score").textContent = 0; $("time").textContent = left; $("gameText").textContent = "";
+  $("play").hidden = $("skip").hidden = true; $("heart").hidden = false; move();
+  timer = setInterval(() => { $("time").textContent = --left; if (left <= 0) end(false); }, 1000);
+};
+$("heart").onpointerdown = () => {
+  tone(600 + score * 40); $("score").textContent = ++score;
+  score >= 15 ? end(true) : move();
+};
+function gallery() { show("s-gallery"); }
+$("toGallery").onclick = $("skip").onclick = () => { clearInterval(timer); gallery(); };
+CONFIG.photos.forEach(n => {
+  const img = new Image();
+  img.alt = "ความทรงจำของเรา"; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg";
+  $("gallery").append(img);
+});
+
+// คูปอง
+let used = [];
+try { used = JSON.parse(localStorage.getItem("coupons")) || []; } catch (e) {}
+CONFIG.coupons.forEach(text => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "coupon";
+  const mark = () => { b.disabled = used.includes(text); b.textContent = b.disabled ? text + " (ใช้แล้ว)" : text; };
+  b.onclick = () => {
+    if (!confirm("ใช้คูปองนี้เลยไหม")) return;
+    used.push(text); try { localStorage.setItem("coupons", JSON.stringify(used)); } catch (e) {}
+    mark();
+  };
+  mark(); $("coupons").append(b);
+});
 
 let typing = false;
 $("toLetter").onclick = async () => {

@@ -32,18 +32,43 @@
     </form>
     <p id="err" class="mono" role="alert"></p>
   </section>
+  <section id="s-hunt" class="screen">
+    <h2>FIND THE PHONE</h2>
+    <p>โทรศัพท์หาย! สัญญาณชี้ไปทางไหนนะ</p>
+    <div class="row" id="rooms"></div>
+    <p id="huntText" class="mono" role="status"></p>
+    <button class="btn" id="toCake" type="button" hidden>ไปต่อ</button>
+  </section>
   <section id="s-cake" class="screen">
     <h1 class="glitch" id="hbd"></h1>
     <p class="mono">29.12 // BIRTHDAY PROTOCOL</p>
     <div class="cake"><div class="candle"><span id="flame"></span></div><div class="tier t1"></div><div class="tier t2"></div></div>
-    <p id="wish">อธิษฐานก่อน แล้วแตะปุ่มเพื่อเป่าเทียน</p>
+    <p id="wish">อธิษฐานก่อน แล้วเป่าเทียน</p>
+    <button class="btn ghost" id="mic" type="button">ใช้ไมค์เป่าจริง</button>
     <button class="btn" id="blow" type="button">เป่าเทียน</button>
-    <button class="btn" id="toLetter" type="button" hidden>เปิดข้อความ</button>
+    <button class="btn" id="toGame" type="button" hidden>ด่านต่อไป</button>
+  </section>
+  <section id="s-game" class="screen">
+    <h2>VS VELOX</h2>
+    <p>แตะหัวใจให้ได้ 15 ครั้งใน 15 วินาที</p>
+    <p class="mono">SCORE <b id="score">0</b>/15 · TIME <b id="time">15</b></p>
+    <div id="arena"><button id="heart" type="button" aria-label="หัวใจ" hidden></button></div>
+    <p id="gameText" role="status"></p>
+    <button class="btn" id="play" type="button">เริ่มแข่ง</button>
+    <button class="btn ghost" id="skip" type="button" hidden>ข้ามด่าน</button>
+    <button class="btn" id="toGallery" type="button" hidden>เปิดความทรงจำ</button>
+  </section>
+  <section id="s-gallery" class="screen">
+    <h2>MEMORIES</h2>
+    <div id="gallery"></div>
+    <button class="btn" id="toLetter" type="button">เปิดข้อความ</button>
   </section>
   <section id="s-letter" class="screen">
     <h2>MESSAGE RECEIVED</h2>
     <div class="term"><div class="bar">from_velox.txt</div><p id="letter"></p></div>
     <p class="mono">อยู่ด้วยกันมาแล้ว <b id="days"></b> วัน</p>
+    <h2>GIFT COUPONS</h2>
+    <div id="coupons"></div>
     <p class="credit">MADE BY AKA:VELOX</p>
     <button class="btn" id="again" type="button">เล่นอีกครั้ง</button>
   </section>

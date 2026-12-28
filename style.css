@@ -34,3 +34,12 @@ input{width:200px;text-align:center;font-size:2rem;letter-spacing:.4em;padding:8
 .t1{width:130px;height:55px}.t2{width:200px;height:65px;background:#c93676}
 .credit{font-size:.7rem;opacity:.5;letter-spacing:.2em}
 @media(prefers-reduced-motion:reduce){.radar,.glitch,#flame{animation:none}}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ghost{background:transparent;color:var(--soft);border:1px solid var(--pink)}
+#arena{position:relative;width:min(100%,360px);height:300px;border:1px solid #ff5fa255;border-radius:12px;touch-action:manipulation}
+#heart{position:absolute;width:64px;height:64px;border:0;background:var(--pink);cursor:pointer;clip-path:path("M32 58 4 30C-6 18 4 4 18 6c7 1 11 6 14 10 3-4 7-9 14-10 14-2 24 12 14 24Z")}
+#gallery{display:flex;flex-direction:column;gap:16px;width:min(100%,440px)}
+#gallery img{width:100%;border-radius:12px;border:1px solid #ff5fa255}
+#coupons{display:flex;flex-direction:column;gap:10px;width:min(100%,440px)}
+.coupon{padding:14px;border:1px dashed var(--pink);border-radius:10px;background:#160b1a;color:#fff0f6;font:inherit}
+.coupon:disabled{opacity:.45}
