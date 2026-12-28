@@ -163,8 +163,8 @@ CONFIG.photos.forEach(n => {
   $("gallery").append(img);
 });
 
-// เบอร์มาจากลิงก์ (#tel=...) ไม่เก็บไว้ในโค้ด
-const tel = (location.hash.match(/^#tel=(\+?\d{9,15})$/) || [])[1];
+// ใช้เบอร์จากลิงก์ (#tel=...) ก่อน ถ้าไม่มีใช้จาก config.js
+const tel = (location.hash.match(/^#tel=(\+?\d{9,15})$/) || [])[1] || atob(CONFIG.tel || "");
 const sms = text => "sms:" + tel + "?&body=" + encodeURIComponent(text);
 if (tel) {
   $("contact").hidden = false;
