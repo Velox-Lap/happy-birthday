@@ -66,3 +66,6 @@ figcaption{padding-top:10px;font-weight:600}
 .float{position:fixed;z-index:5;width:22px;height:22px;margin:-11px;pointer-events:none;background:var(--pink);clip-path:polygon(50% 100%,8% 55%,0 30%,10% 10%,30% 5%,50% 22%,70% 5%,90% 10%,100% 30%,92% 55%);animation:float 1.2s ease-out forwards}
 @keyframes float{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 @media(prefers-reduced-motion:reduce){.screen.active{animation:none}.float{display:none}}
+#story{list-style:none;width:min(100%,440px);text-align:left;border-left:2px solid var(--pink);padding-left:18px;display:flex;flex-direction:column;gap:18px}
+#story li{animation:in .5s ease}
+#story b{color:var(--pink)}

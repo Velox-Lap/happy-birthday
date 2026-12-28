@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>LOVE.EXE</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -15,6 +15,7 @@
 <main>
   <section id="s-boot" class="screen active">
     <div class="term"><div class="bar">love.exe</div><pre id="boot"></pre></div>
+    <p class="sim">version 9</p>
     <p id="countdown" class="mono" role="timer"></p>
     <button class="btn" id="start" type="button" hidden>เริ่มระบบ</button>
   </section>
@@ -41,6 +42,12 @@
     <div class="row" id="rooms"></div>
     <p id="huntText" class="mono" role="status"></p>
     <button class="btn" id="toCake" type="button" hidden>ไปต่อ</button>
+  </section>
+  <section id="s-story" class="screen">
+    <h2>FIRST CONNECTION</h2>
+    <p>จำวันแรก ๆ ของเราได้ไหม</p>
+    <ol id="story"></ol>
+    <button class="btn" id="storyNext" type="button">ความทรงจำถัดไป</button>
   </section>
   <section id="s-cake" class="screen">
     <h1 class="glitch" id="hbd"></h1>
@@ -86,7 +93,7 @@
     </div>
   </section>
 </main>
-<script src="config.js?v=8"></script>
-<script src="script.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="script.js?v=9"></script>
 </body>
 </html>

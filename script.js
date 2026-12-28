@@ -17,7 +17,7 @@ function show(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
   scrollTo(0, 0);
   document.body.dataset.screen = id;
-  const order = ["s-boot", "s-scan", "s-puzzle", "s-hunt", "s-cake", "s-game", "s-gallery", "s-letter"];
+  const order = ["s-boot", "s-scan", "s-puzzle", "s-hunt", "s-story", "s-cake", "s-game", "s-gallery", "s-letter"];
   const n = order.indexOf(id);
   $("levelbar").textContent = n > 0 ? "LEVEL " + n + "/" + (order.length - 1) : "";
 }
@@ -84,7 +84,17 @@ $("lock").onsubmit = e => {
   };
   $("rooms").append(b);
 });
-$("toCake").onclick = () => show("s-cake");
+$("toCake").onclick = () => { show("s-story"); nextStory(); };
+let step = 0;
+function nextStory() {
+  const [title, text] = CONFIG.story[step++];
+  const li = document.createElement("li"), b = document.createElement("b");
+  b.textContent = title; li.append(b, document.createElement("br"), text);
+  $("story").append(li); tone(520 + step * 60, .15, "triangle", .06);
+  if (step === CONFIG.story.length) $("storyNext").textContent = "ไปเป่าเทียน";
+  if (step > 1) li.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+$("storyNext").onclick = () => step < CONFIG.story.length ? nextStory() : show("s-cake");
 
 // เค้กและไมค์
 let micStream, blown = false;
@@ -177,7 +187,7 @@ CONFIG.photos.forEach(([n, caption], i) => {
   text.textContent = caption;
   if (n) {
     const img = new Image();
-    img.alt = caption; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=8";
+    img.alt = caption; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=9";
     card.append(img);
   }
   card.append(text); $("gallery").append(card);
