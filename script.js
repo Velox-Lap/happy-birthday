@@ -147,6 +147,16 @@ CONFIG.photos.forEach(n => {
   $("gallery").append(img);
 });
 
+// เบอร์มาจากลิงก์ (#tel=...) ไม่เก็บไว้ในโค้ด
+const tel = (location.hash.match(/^#tel=(\+?\d{9,15})$/) || [])[1];
+const sms = text => "sms:" + tel + "?&body=" + encodeURIComponent(text);
+if (tel) {
+  $("contact").hidden = false;
+  $("call").href = "tel:" + tel;
+  const update = () => $("sendWish").href = sms("คำอธิษฐานวันเกิด: " + $("wishText").value);
+  $("wishText").oninput = update; update();
+}
+
 // คูปอง
 let used = [];
 try { used = JSON.parse(localStorage.getItem("coupons")) || []; } catch (e) {}
@@ -158,6 +168,7 @@ CONFIG.coupons.forEach(text => {
     if (!confirm("ใช้คูปองนี้เลยไหม")) return;
     used.push(text); try { localStorage.setItem("coupons", JSON.stringify(used)); } catch (e) {}
     mark();
+    if (tel) location.href = sms("ขอใช้คูปอง: " + text);
   };
   mark(); $("coupons").append(b);
 });
