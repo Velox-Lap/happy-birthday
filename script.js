@@ -159,7 +159,7 @@ function gallery() { show("s-gallery"); }
 $("toGallery").onclick = $("skip").onclick = () => { clearInterval(timer); gallery(); };
 CONFIG.photos.forEach(n => {
   const img = new Image();
-  img.alt = "ความทรงจำของเรา"; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=5";
+  img.alt = "ความทรงจำของเรา"; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=6";
   $("gallery").append(img);
 });
 
