@@ -69,3 +69,4 @@ figcaption{padding-top:10px;font-weight:600}
 #story{list-style:none;width:min(100%,440px);text-align:left;border-left:2px solid var(--pink);padding-left:18px;display:flex;flex-direction:column;gap:18px}
 #story li{animation:in .5s ease}
 #story b{color:var(--pink)}
+#myMessage{padding:18px;white-space:pre-wrap}

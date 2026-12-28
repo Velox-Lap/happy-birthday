@@ -187,7 +187,7 @@ CONFIG.photos.forEach(([n, caption], i) => {
   text.textContent = caption;
   if (n) {
     const img = new Image();
-    img.alt = caption; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=9";
+    img.alt = caption; img.onerror = () => img.remove(); img.src = "photos/" + n + ".jpg?v=10";
     card.append(img);
   }
   card.append(text); $("gallery").append(card);
@@ -236,6 +236,7 @@ CONFIG.coupons.forEach(text => {
 
 let typing = false;
 $("toLetter").onclick = () => {
+  $("myMessage").textContent = CONFIG.myMessage;
   show("s-letter");
   const [y, m, d] = CONFIG.startDate.split("-").map(Number), n = new Date();
   $("days").textContent = Math.max(0, Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(y, m - 1, d)) / 864e5));
